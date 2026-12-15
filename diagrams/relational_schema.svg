@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="555" viewBox="0 0 1120 555">
+  <title>Реляційна схема PostgreSQL для автопарку підприємства</title>
+  <rect width="1120" height="555" fill="white"/>
+  <style>
+    text { font: 17px "Segoe UI", sans-serif; fill: #14263a; dominant-baseline: middle; }
+    .title { font-size: 24px; font-weight: bold; text-anchor: middle; }
+    .box { fill: #f7fafc; stroke: #365c79; stroke-width: 2; }
+    .header { fill: #dceefb; stroke: #365c79; stroke-width: 2; }
+    .table text { font: bold 19px Consolas, monospace; }
+    .col text { font: 16px Consolas, monospace; white-space: pre; }
+    .edge { fill: none; stroke: #365c79; stroke-width: 2; }
+    .cardinality text { font-weight: bold; }
+  </style>
+  <text class="title" x="560" y="30">fleet_lab1 · реляційна схема PostgreSQL (public)</text>
+  <g class="edge">
+    <path d="M440 149H655"/>
+    <path d="M440 405H655"/>
+    <path d="M872 260V342"/>
+  </g>
+  <g class="cardinality">
+    <text x="453" y="134">1</text><text x="611" y="134">0..N</text>
+    <text x="453" y="390">1</text><text x="611" y="390">0..N</text>
+    <text x="885" y="277">1</text><text x="885" y="324">0..N</text>
+  </g>
+  <g class="box">
+    <rect x="30" y="78" width="410" height="137"/>
+    <rect x="655" y="78" width="435" height="182"/>
+    <rect x="30" y="342" width="410" height="153"/>
+    <rect x="655" y="342" width="435" height="130"/>
+  </g>
+  <g class="header">
+    <rect x="30" y="78" width="410" height="38"/>
+    <rect x="655" y="78" width="435" height="38"/>
+    <rect x="30" y="342" width="410" height="38"/>
+    <rect x="655" y="342" width="435" height="38"/>
+  </g>
+  <g class="table">
+    <text x="45" y="97">departments</text>
+    <text x="670" y="97">vehicles</text>
+    <text x="45" y="361">drivers</text>
+    <text x="670" y="361">driver_vehicle_assignments</text>
+  </g>
+  <g class="col">
+    <text x="45" y="135">department_id : integer [PK, NN, ID]</text>
+    <text x="45" y="159">name          : text [UQ, NN]</text>
+    <text x="45" y="183">location      : text [NN]</text>
+    <text x="670" y="135">vehicle_id          : integer [PK, NN, ID]</text>
+    <text x="670" y="159">registration_number : text [UQ, NN]</text>
+    <text x="670" y="183">model               : text [NN]</text>
+    <text x="670" y="207">production_year     : smallint [NN]</text>
+    <text x="670" y="231">department_id       : integer [FK, NN]</text>
+    <text x="45" y="399">driver_id      : integer [PK, NN, ID]</text>
+    <text x="45" y="423">license_number : text [UQ, NN]</text>
+    <text x="45" y="447">full_name      : text [NN]</text>
+    <text x="45" y="471">hired_on       : date [NN]</text>
+    <text x="670" y="399">driver_id   : integer [PK, FK, NN]</text>
+    <text x="670" y="423">vehicle_id  : integer [PK, FK, NN]</text>
+    <text x="670" y="447">assigned_on : date [NN]</text>
+  </g>
+  <text x="30" y="513">У таблиці допусків (driver_id, vehicle_id) — один складений первинний ключ.</text>
+  <text x="30" y="539">PK — первинний ключ · FK — зовнішній ключ · NN — NOT NULL · UQ — UNIQUE · ID — IDENTITY</text>
+</svg>

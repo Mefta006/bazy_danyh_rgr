@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="465" viewBox="0 0 1230 465">
+  <title>Концептуальна ER-модель автопарку підприємства в нотації Чена</title>
+  <rect width="1230" height="465" fill="white"/>
+  <style>
+    text { font: 18px "Segoe UI", sans-serif; fill: #14263a; text-anchor: middle; dominant-baseline: middle; }
+    .title { font-size: 24px; font-weight: bold; }
+    .edge { stroke: #425d72; stroke-width: 2; fill: none; }
+    .entity { fill: #dceefb; stroke: #245b80; stroke-width: 2; }
+    .relation { fill: #e5f5ed; stroke: #2d775a; stroke-width: 2; }
+    .attribute { fill: #f8fbfd; stroke: #56748b; stroke-width: 1.5; }
+    .key { text-decoration: underline; }
+    .label { font-weight: bold; }
+    .legend { font-size: 16px; }
+  </style>
+  <text class="title" x="615" y="31">Автопарк підприємства · концептуальна модель Чена</text>
+  <g class="edge">
+    <path d="M240 235H320 M480 235H560 M720 235H800 M960 235H1040"/>
+    <path d="M142 211L100 138 M172 211L226 138 M160 258V332"/>
+    <path d="M615 211L530 138 M665 211L750 138 M615 258L520 332 M665 258L660 332"/>
+    <path d="M1096 211L995 138 M1150 211L1144 138 M1095 258L1035 332 M1155 258L1150 380"/>
+    <path d="M880 277V332"/>
+  </g>
+  <g class="attribute">
+    <ellipse cx="100" cy="111" rx="78" ry="27"/>
+    <ellipse cx="226" cy="111" rx="45" ry="27"/>
+    <ellipse cx="160" cy="359" rx="66" ry="27"/>
+    <ellipse cx="530" cy="111" rx="77" ry="27"/>
+    <ellipse cx="750" cy="111" rx="97" ry="27"/>
+    <ellipse cx="520" cy="359" rx="56" ry="27"/>
+    <ellipse cx="660" cy="359" rx="74" ry="27"/>
+    <ellipse cx="880" cy="359" rx="100" ry="27"/>
+    <ellipse cx="995" cy="111" rx="58" ry="27"/>
+    <ellipse cx="1144" cy="111" rx="79" ry="27"/>
+    <ellipse cx="1035" cy="359" rx="46" ry="27"/>
+    <ellipse cx="1148" cy="407" rx="75" ry="27"/>
+  </g>
+  <g class="entity">
+    <rect x="80" y="211" width="160" height="47"/>
+    <rect x="560" y="211" width="160" height="47"/>
+    <rect x="1040" y="211" width="160" height="47"/>
+  </g>
+  <g class="relation">
+    <path d="M320 235L400 193 480 235 400 277Z"/>
+    <path d="M800 235L880 193 960 235 880 277Z"/>
+  </g>
+  <g class="label">
+    <text x="160" y="235">Підрозділ</text>
+    <text x="400" y="235">Утримує</text>
+    <text x="640" y="235">Автомобіль</text>
+    <text x="880" y="235">Допуск</text>
+    <text x="1120" y="235">Водій</text>
+  </g>
+  <text x="271" y="220">(0,N)</text>
+  <text x="534" y="220">(1,1)</text>
+  <text x="755" y="220">(0,N)</text>
+  <text x="1001" y="220">(0,N)</text>
+  <text class="key" x="100" y="111">ID підрозділу</text>
+  <text x="226" y="111">Назва</text>
+  <text x="160" y="359">Місто</text>
+  <text class="key" x="530" y="111">ID автомобіля</text>
+  <text x="750" y="111">Державний номер</text>
+  <text x="520" y="359">Модель</text>
+  <text x="660" y="359">Рік випуску</text>
+  <text x="880" y="359">Дата оформлення</text>
+  <text class="key" x="995" y="111">ID водія</text>
+  <text x="1144" y="111">№ посвідчення</text>
+  <text x="1035" y="359">ПІБ</text>
+  <text x="1148" y="407">Дата найму</text>
+  <text class="legend" x="460" y="432">Підкреслено ключі; (min,max) — кількість участей одного екземпляра сутності у зв’язку.</text>
+</svg>
