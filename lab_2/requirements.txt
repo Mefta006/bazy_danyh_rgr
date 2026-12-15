@@ -1,0 +1,2 @@
+psycopg[binary]==3.3.6
+SQLAlchemy==2.0.59

@@ -1,0 +1,31 @@
+SET
+BEGIN
+SELECT 1
+ driver_id |  hired_on  | vehicle_id | department_id
+-----------+------------+------------+---------------
+         3 | 2024-09-10 |          3 |             2
+
+ driver_id | vehicle_id | assigned_on
+-----------+------------+-------------
+         3 |          3 | 2024-09-10
+
+INSERT 0 1
+ driver_id | vehicle_id | assigned_on
+-----------+------------+-------------
+         3 |          3 | 2024-09-10
+
+DELETE 1
+psql:sql/04_verify_trigger.sql:39: NOTICE:  Очікувана відмова, SQLSTATE 23514, обмеження assignment_not_before_hire: Дата допуску не може передувати даті найму водія.
+DO
+ operation | assigned_on | recipient_kind | recipient_id
+-----------+-------------+----------------+--------------
+ INSERT    | 2024-09-10  | driver         |            3
+ INSERT    | 2024-09-10  | department     |            2
+ DELETE    | 2024-09-10  | driver         |            3
+ DELETE    | 2024-09-10  | department     |            2
+
+ remaining_assignments
+-----------------------
+                     0
+
+ROLLBACK
