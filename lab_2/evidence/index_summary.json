@@ -3,212 +3,188 @@
     100004,
     2005,
     2026,
-    1.0
+    4
   ],
   "queries": [
     {
       "query": 1,
-      "rows": 10,
+      "rows": 1,
       "sample_rows": [
         [
-          28,
-          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-24",
-          2026
-        ],
-        [
-          41,
-          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-37",
-          2026
-        ],
-        [
-          43,
-          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-39",
-          2026
-        ],
-        [
-          44,
-          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-40",
-          2026
-        ],
-        [
-          83,
-          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-79",
-          2026
+          2,
+          "AA 4101 KT",
+          "Ford Transit",
+          2020
         ]
       ],
       "before": {
-        "median_ms": 26.078,
+        "median_ms": 174.98,
         "samples_ms": [
-          18.298,
-          24.504,
-          27.555,
-          26.078,
-          26.323
+          153.976,
+          133.628,
+          174.98,
+          206.703,
+          201.488
         ],
-        "shared_hits": 1256,
+        "shared_hits": 1258,
         "shared_reads": 0
       },
       "after": {
-        "median_ms": 0.068,
+        "median_ms": 0.042,
         "samples_ms": [
-          0.068,
-          0.065,
-          0.064,
-          0.074,
-          0.068
+          0.046,
+          0.042,
+          0.034,
+          0.047,
+          0.035
+        ],
+        "shared_hits": 2,
+        "shared_reads": 0
+      }
+    },
+    {
+      "query": 2,
+      "rows": 2,
+      "sample_rows": [
+        [
+          "Логістика",
+          2,
+          2022
+        ],
+        [
+          "Технічне обслуговування",
+          1,
+          2019
+        ]
+      ],
+      "before": {
+        "median_ms": 314.869,
+        "samples_ms": [
+          310.812,
+          371.102,
+          322.782,
+          307.287,
+          314.869
+        ],
+        "shared_hits": 1267,
+        "shared_reads": 0
+      },
+      "after": {
+        "median_ms": 0.16,
+        "samples_ms": [
+          0.16,
+          0.167,
+          0.161,
+          0.136,
+          0.153
         ],
         "shared_hits": 5,
         "shared_reads": 0
       }
     },
     {
-      "query": 2,
+      "query": 3,
       "rows": 4,
       "sample_rows": [
         [
+          "Бровари",
+          6327
+        ],
+        [
           "Одеса",
-          1147
+          6262
         ],
         [
           "Київ",
-          1113
+          6243
         ],
         [
           "Львів",
-          1113
-        ],
-        [
-          "Бровари",
-          1097
+          6221
         ]
       ],
       "before": {
-        "median_ms": 26.99,
+        "median_ms": 333.487,
         "samples_ms": [
-          26.99,
-          28.466,
-          20.496,
-          24.894,
-          27.934
+          321.559,
+          349.732,
+          333.487,
+          413.254,
+          318.468
         ],
-        "shared_hits": 1257,
+        "shared_hits": 1353,
         "shared_reads": 0
       },
       "after": {
-        "median_ms": 8.189,
+        "median_ms": 41.253,
         "samples_ms": [
-          8.189,
-          7.5,
-          10.121,
-          7.452,
-          8.37
+          39.144,
+          41.253,
+          48.256,
+          39.459,
+          42.303
         ],
-        "shared_hits": 1240,
-        "shared_reads": 0
-      }
-    },
-    {
-      "query": 3,
-      "rows": 20,
-      "sample_rows": [
-        [
-          50004,
-          "Volkswagen Caddy",
-          2026
-        ],
-        [
-          50005,
-          "Volkswagen Caddy",
-          2016
-        ],
-        [
-          50006,
-          "Toyota Proace",
-          2018
-        ],
-        [
-          50007,
-          "Toyota Proace",
-          2005
-        ],
-        [
-          50008,
-          "Renault Master",
-          2005
-        ]
-      ],
-      "before": {
-        "median_ms": 4764.966,
-        "samples_ms": [
-          4654.822,
-          4885.547,
-          4679.839,
-          4764.966,
-          4872.686
-        ],
-        "shared_hits": 1293,
-        "shared_reads": 0
-      },
-      "after": {
-        "median_ms": 132.115,
-        "samples_ms": [
-          126.171,
-          132.115,
-          144.397,
-          141.87,
-          130.73
-        ],
-        "shared_hits": 18,
+        "shared_hits": 1272,
         "shared_reads": 0
       }
     },
     {
       "query": 4,
-      "rows": 4,
+      "rows": 10,
       "sample_rows": [
         [
-          "Volkswagen Caddy",
-          1025,
-          "2015.54"
-        ],
-        [
-          "Toyota Proace",
-          1011,
-          "2015.42"
-        ],
-        [
+          44,
+          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-40",
           "Ford Transit",
-          985,
-          "2015.46"
+          2026
         ],
         [
-          "Renault Master",
-          979,
-          "2015.24"
+          135,
+          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-131",
+          "Ford Transit",
+          2026
+        ],
+        [
+          154,
+          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-150",
+          "Ford Transit",
+          2026
+        ],
+        [
+          273,
+          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-269",
+          "Ford Transit",
+          2026
+        ],
+        [
+          325,
+          "RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-321",
+          "Ford Transit",
+          2026
         ]
       ],
       "before": {
-        "median_ms": 4740.778,
+        "median_ms": 111.379,
         "samples_ms": [
-          4740.778,
-          4772.843,
-          4777.931,
-          4667.455,
-          4711.269
+          122.202,
+          107.906,
+          109.52,
+          111.817,
+          111.379
         ],
-        "shared_hits": 1294,
+        "shared_hits": 1258,
         "shared_reads": 0
       },
       "after": {
-        "median_ms": 591.508,
+        "median_ms": 19.32,
         "samples_ms": [
-          607.077,
-          599.816,
-          583.321,
-          591.508,
-          584.85
+          20.096,
+          19.581,
+          18.554,
+          18.143,
+          19.32
         ],
-        "shared_hits": 66,
+        "shared_hits": 1270,
         "shared_reads": 0
       }
     },
@@ -238,27 +214,27 @@
         ]
       ],
       "before": {
-        "median_ms": 110.576,
+        "median_ms": 102.408,
         "samples_ms": [
-          112.49,
-          111.972,
-          107.767,
-          110.576,
-          105.419
+          111.96,
+          106.895,
+          102.408,
+          100.36,
+          96.26
         ],
-        "shared_hits": 1256,
+        "shared_hits": 1258,
         "shared_reads": 0
       },
       "after": {
-        "median_ms": 109.91,
+        "median_ms": 109.412,
         "samples_ms": [
-          99.211,
-          109.91,
-          98.412,
-          113.572,
-          113.367
+          109.412,
+          105.31,
+          121.47,
+          114.678,
+          107.749
         ],
-        "shared_hits": 1256,
+        "shared_hits": 1258,
         "shared_reads": 0
       }
     }

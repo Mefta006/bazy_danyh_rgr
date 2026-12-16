@@ -47,7 +47,7 @@ BEGIN
                 recipient.kind, recipient.id);
     END LOOP;
 
-    RETURN assignment;
+    RETURN NULL; -- Повернене значення рядкового AFTER-тригера ігнорується.
 EXCEPTION
     WHEN SQLSTATE 'P2001' THEN
         -- Клієнт отримує код порушення обмеження; контекст доступний у PostgreSQL.
@@ -59,8 +59,10 @@ EXCEPTION
 END;
 $function$;
 
-CREATE OR REPLACE TRIGGER lab2_assignment_before_change
-BEFORE INSERT OR DELETE ON public.driver_vehicle_assignments
+DROP TRIGGER IF EXISTS lab2_assignment_before_change ON public.driver_vehicle_assignments;
+
+CREATE OR REPLACE TRIGGER lab2_assignment_after_change
+AFTER DELETE OR INSERT ON public.driver_vehicle_assignments
 FOR EACH ROW EXECUTE FUNCTION public.lab2_audit_assignment();
 
 COMMIT;

@@ -1,6 +1,11 @@
 -- Виконати після 03_trigger.sql на копії бази з демонстраційними даними ЛР1.
 BEGIN;
 
+SELECT pg_get_triggerdef(oid) AS trigger_definition
+FROM pg_trigger
+WHERE tgrelid = 'public.driver_vehicle_assignments'::regclass
+  AND tgname = 'lab2_assignment_after_change';
+
 CREATE TEMP TABLE lab2_case ON COMMIT DROP AS
 SELECT d.driver_id, d.hired_on, v.vehicle_id, v.department_id
 FROM public.drivers AS d CROSS JOIN public.vehicles AS v

@@ -2,7 +2,7 @@
 
 **Тема:** Об’єктно-реляційне відображення, індексація та тригери PostgreSQL.
 
-**Виконав:** Степаненко Роман, КВ-41. **Варіант 19:** B-tree та BRIN; `BEFORE INSERT OR DELETE`.
+**Виконав:** Степаненко Роман, КВ-41. **Варіант 16:** GIN та Hash; `AFTER DELETE OR INSERT`.
 
 **Репозиторій:** [Mefta006/bazy_danyh_rgr — lab_2](https://github.com/Mefta006/bazy_danyh_rgr/tree/main/lab_2).
 
@@ -69,85 +69,84 @@ rows = [tuple(row) for row in session.execute(statement.limit(PAGE_SIZE))]
 
 ## 2. Індекси та методика вимірювань
 
-У `vehicles` було 100 004 авто: 4 початкові, 100 000 з пакета РГР. Роки 2005–2026 присвоєно псевдовипадково; порядковий суфікс номера `RGR-UUID-N` у цьому пакеті зростав разом із `vehicle_id` (кореляція 1,0). B-tree індексує рік і порядок ID. BRIN індексує числовий суфікс тестових номерів по групах із 16 сторінок. Звичайні номери не відповідають шаблону, тому вираз для них повертає `NULL`.
+У `vehicles` було 100 004 авто: 4 початкові й 100 000 з пакета РГР. Псевдовипадковий генератор використав чотири моделі та роки 2005–2026. Hash на `lower(registration_number)` підтримує точну рівність номера незалежно від регістру; початковий унікальний індекс на самому номері не покриває цей вираз. GIN на `to_tsvector('simple', model)` індексує лексеми назви моделі; запити використовують той самий вираз і оператор `@@`.
 
 ```sql
-CREATE INDEX lab2_vehicle_year_btree ON public.vehicles
-    USING btree (production_year DESC, vehicle_id);
-CREATE INDEX lab2_vehicle_batch_position_brin ON public.vehicles
-    USING brin (
-        (substring(registration_number
-                   FROM '^RGR-[[:xdigit:]-]{36}-([0-9]{1,7})$')::integer)
-    ) WITH (pages_per_range = 16);
+CREATE INDEX lab2_vehicle_registration_hash ON public.vehicles
+    USING hash (lower(registration_number));
+CREATE INDEX lab2_vehicle_model_gin ON public.vehicles
+    USING gin (to_tsvector('simple', model));
 ```
 
 `ANALYZE` оновив статистику після завантаження та після побудови індексів. `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` виконано на незмінних даних, з тими самими умовами, одним прогрівом і п’ятьма вимірюваннями для кожного стану. Порівнювали медіану `Execution Time` PostgreSQL, а не час друку або клієнтського з’єднання. У наведених планах `shared read = 0`; `hit` — звернення до кешованих блоків, не унікальні сторінки й не число читань із диска.
 
 | Запит | План до → після (основні вузли) | Медіана до → після, мс | Shared hit до → після |
 | --- | --- | ---: | ---: |
-| Q1 | Seq Scan + top-N Sort → Index Scan (B-tree) | 26,078 → 0,068 | 1256 → 5 |
-| Q2 | Seq Scan → Bitmap Index/Heap Scan (B-tree) | 26,990 → 8,189 | 1257 → 1240 |
-| Q3 | Parallel Seq Scan → Bitmap Index/Heap Scan (BRIN) | 4764,966 → 132,115 | 1293 → 18 |
-| Q4 | Parallel Seq Scan → Bitmap Index/Heap Scan (BRIN) | 4740,778 → 591,508 | 1294 → 66 |
-| Q5 | Seq Scan → Seq Scan | 110,576 → 109,910 | 1256 → 1256 |
+| Q1 | Seq Scan → Index Scan (Hash) | 174,980 → 0,042 | 1258 → 2 |
+| Q2 | Parallel Seq Scan → BitmapOr (Hash) | 314,869 → 0,160 | 1267 → 5 |
+| Q3 | Parallel Seq Scan → Bitmap Index/Heap Scan (GIN) | 333,487 → 41,253 | 1353 → 1272 |
+| Q4 | Parallel Seq Scan → Bitmap Index/Heap Scan (GIN) | 111,379 → 19,320 | 1258 → 1270 |
+| Q5 | Seq Scan → Seq Scan | 102,408 → 109,412 | 1258 → 1258 |
 
 Повні [плани до та після](https://github.com/Mefta006/bazy_danyh_rgr/blob/main/lab_2/evidence/index_plans.json) і [всі часи та приклади рядків](https://github.com/Mefta006/bazy_danyh_rgr/blob/main/lab_2/evidence/index_summary.json) збережено в репозиторії.
 
 <!-- page -->
 
-## 2.1. Запити Q1–Q2: B-tree
+## 2.1. Запити Q1–Q2: Hash
 
-**Q1.** Перші 10 найновіших автомобілів у діапазоні 2024–2026. Приклад першого рядка: ID 28, `RGR-3cdbd63d-ecb0-4264-858c-abfac4388fb9-24`, 2026 рік.
+**Q1.** Пошук авто за номером, введеним малими літерами. Результат: ID 2, `AA 4101 KT`, Ford Transit, 2020 рік.
 
 ```sql
-SELECT vehicle_id, registration_number, production_year
+SELECT vehicle_id, registration_number, model, production_year
 FROM public.vehicles
-WHERE production_year BETWEEN 2024 AND 2026
-ORDER BY production_year DESC, vehicle_id
-LIMIT 10;
+WHERE lower(registration_number) = 'aa 4101 kt'
+ORDER BY vehicle_id;
 ```
 
-До індексації сервер відфільтрував 13 505 рядків і відсортував верхні 10 (`top-N heapsort`). Після індексації `Index Scan` читає ключі у потрібному порядку й припиняє вибірку після десяти рядків, тому `Sort` не потрібен.
+Без індексу `Seq Scan` перевірив усі 100 004 рядки й відкинув 100 003. Після індексації `Index Scan` отримав один рядок за рівністю `lower(registration_number)`. Hash не задає порядок сортування: вузол `Sort` залишився, хоча сортується лише один рядок.
 
-**Q2.** Кількість автомобілів 2025 року за містом підрозділу. Результат: Одеса — 1147, Київ — 1113, Львів — 1113, Бровари — 1097.
+**Q2.** Кількість автомобілів зі списку перевірки та найновіший рік у кожному підрозділі. Результат: Логістика — 2 авто, 2022; Технічне обслуговування — 1 авто, 2019.
+
+```sql
+SELECT d.name, count(*) AS vehicles, max(v.production_year) AS newest_year
+FROM public.vehicles AS v
+JOIN public.departments AS d USING (department_id)
+WHERE lower(v.registration_number) = 'aa 4101 kt'
+   OR lower(v.registration_number) = 'aa 4102 kt'
+   OR lower(v.registration_number) = 'ai 4103 km'
+GROUP BY d.name
+ORDER BY vehicles DESC, d.name;
+```
+
+Планувальник об’єднав три `Bitmap Index Scan` через `BitmapOr`. `Bitmap Heap Scan` отримав три авто з однієї сторінки таблиці, після чого сервер приєднав підрозділи, згрупував і відсортував результат. Hash тут обслуговує три умови рівності; агрегацію та сортування виконують інші вузли.
+
+<!-- page -->
+
+## 2.2. Запити Q3–Q5: GIN і випадок без виграшу
+
+**Q3.** Розподіл моделей Volkswagen Caddy за містом: Бровари — 6327, Одеса — 6262, Київ — 6243, Львів — 6221.
 
 ```sql
 SELECT d.location, count(*) AS vehicles
 FROM public.vehicles AS v
 JOIN public.departments AS d USING (department_id)
-WHERE v.production_year = 2025
+WHERE to_tsvector('simple', v.model) @@ plainto_tsquery('simple', 'Volkswagen Caddy')
 GROUP BY d.location
 ORDER BY vehicles DESC, d.location;
 ```
 
-`Bitmap Index Scan` знаходить 4470 ID рядків за роком. `Bitmap Heap Scan` читає сторінки в їхньому фізичному порядку, потім відбуваються `Hash Join`, агрегування й сортування. Рік розподілений майже по всій таблиці, тому навіть із B-tree прочитано 1225 точних heap-блоків: виграш зумовлений зокрема тим, що не потрібно перевіряти рік кожного рядка, а не істотним скороченням числа сторінок.
-
-<!-- page -->
-
-## 2.2. Запити Q3–Q5: BRIN і випадок без виграшу
-
-**Q3.** Перевірка 20 номерів у діапазоні 50 000–50 019. Перший результат: 50004, Volkswagen Caddy, 2026.
+**Q4.** Десять найновіших Ford Transit у межах 2024–2026. Перший рядок — авто ID 44, Ford Transit, 2026.
 
 ```sql
-SELECT vehicle_id, model, production_year
+SELECT vehicle_id, registration_number, model, production_year
 FROM public.vehicles
-WHERE substring(registration_number FROM
-    '^RGR-[[:xdigit:]-]{36}-([0-9]{1,7})$')::integer BETWEEN 50000 AND 50019
-ORDER BY vehicle_id;
+WHERE to_tsvector('simple', model) @@ plainto_tsquery('simple', 'Ford Transit')
+  AND production_year BETWEEN 2024 AND 2026
+ORDER BY production_year DESC, vehicle_id
+LIMIT 10;
 ```
 
-**Q4.** Склад частини пакета: 4000 автомобілів, чотири моделі. Найбільша група — Volkswagen Caddy: 1025 автомобілів, середній рік 2015,54.
-
-```sql
-SELECT model, count(*) AS vehicles, round(avg(production_year), 2) AS mean_year
-FROM public.vehicles
-WHERE substring(registration_number FROM
-    '^RGR-[[:xdigit:]-]{36}-([0-9]{1,7})$')::integer BETWEEN 50000 AND 53999
-GROUP BY model
-ORDER BY vehicles DESC, model;
-```
-
-BRIN відсікає ділянки таблиці за мінімумом і максимумом суфікса. Q3 перевірив 16 наближених (`lossy`) heap-сторінок і відкинув 1254 рядки після повторної перевірки. Q4 перевірив 64 такі сторінки й відкинув 1101 рядок. Регулярний вираз дорогий при повному скануванні, тому навіть вибір невеликої кількості сторінок суттєво допоміг. За іншого фізичного порядку або кількох пакетів результат може відрізнятися.
+GIN знайшов 25 053 кандидати для Q3 та 25 084 для Q4. В обох запитах `Bitmap Heap Scan` звернувся до 1255 точних сторінок, бо автомобілі цих моделей розподілені по всій таблиці. Економія часу пояснюється використанням вже індексованих лексем замість побудови `tsvector` для кожного рядка. Q4 далі відфільтрував 21 648 авто за роком і залишив окреме `top-N` сортування.
 
 **Q5.** Розподіл усіх років за моделями. Ford Transit — 25 084 авто, найстаріший рік 2005.
 
@@ -159,13 +158,13 @@ GROUP BY model
 ORDER BY vehicles DESC, model;
 ```
 
-Усі 100 004 рядки задовольняють умову. Для групування потрібна модель, якої немає у B-tree. `Seq Scan` доцільніший за обхід індексу і звернення до всіх рядків; різниця медіан менша за розкид окремих запусків.
+Усі 100 004 рядки задовольняють умову за роком, яку не покриває жоден із цих двох індексів. `Seq Scan` і число звернень до блоків однакові. Незначна різниця медіан не свідчить про ефект індексації: інтервали окремих вимірювань перекриваються.
 
 <!-- page -->
 
-## 3. Тригер `BEFORE INSERT OR DELETE`
+## 3. Тригер AFTER DELETE OR INSERT
 
-Під час надання допуску тригер звіряє його дату з датою найму. Надання й відкликання журналюються двома записами: для водія і відповідального підрозділу. Курсор вибирає цих адресатів за фактичними зв’язками; записи аудиту є частиною тієї самої транзакції.
+Після вставлення допуску тригер звіряє дату з датою найму. Помилка з `AFTER INSERT` скасовує вже виконане вставлення. Після вставлення або видалення курсор вибирає водія та відповідальний підрозділ і додає по одному запису аудиту для кожного. Журнал і зміна допуску належать до тієї самої транзакції.
 
 ```sql
 CREATE OR REPLACE FUNCTION public.lab2_audit_assignment()
@@ -199,7 +198,7 @@ BEGIN
         VALUES (TG_OP, assignment.driver_id, assignment.vehicle_id, assignment.assigned_on,
                 recipient.kind, recipient.id);
     END LOOP;
-    RETURN assignment;
+    RETURN NULL; -- Повернене значення рядкового AFTER-тригера ігнорується.
 EXCEPTION
     WHEN SQLSTATE 'P2001' THEN
         RAISE check_violation USING
@@ -210,8 +209,8 @@ EXCEPTION
 END;
 $function$;
 
-CREATE OR REPLACE TRIGGER lab2_assignment_before_change
-BEFORE INSERT OR DELETE ON public.driver_vehicle_assignments
+CREATE OR REPLACE TRIGGER lab2_assignment_after_change
+AFTER DELETE OR INSERT ON public.driver_vehicle_assignments
 FOR EACH ROW EXECUTE FUNCTION public.lab2_audit_assignment();
 ```
 
@@ -237,8 +236,8 @@ VALUES (3, 3, DATE '2024-09-09');
 | --- | --- |
 | `INSERT` у день найму | Рядок додано. `NEW` містить допустиму дату; дві ітерації курсора додали записи `INSERT` для водія 3 та підрозділу 2. |
 | `DELETE` | Рядок видалено. Взято `OLD`, тому обидва записи `DELETE` містять дату вилученого допуску 10.09.2024. |
-| `INSERT` за день до найму | Умовний перехід викликав `P2001`; `EXCEPTION` перетворив його на `23514` з іменем `assignment_not_before_hire`. Нового допуску й записів аудиту для невдалої операції немає. |
+| `INSERT` за день до найму | Умовний перехід викликав `P2001`; `EXCEPTION` перетворив його на `23514` з іменем `assignment_not_before_hire`. Помилка в `AFTER INSERT` відкочує вставлений рядок; записів аудиту невдалої операції немає. |
 
 Підсумок перевірки: 4 записи аудиту (2 `INSERT`, 2 `DELETE`), 0 допусків для контрольної пари. Скрипт завершився `ROLLBACK`; докази збережено у [`trigger.txt`](https://github.com/Mefta006/bazy_danyh_rgr/blob/main/lab_2/evidence/trigger.txt). `UPDATE` не входить до подій цього варіанта.
 
-**Висновок.** SQLAlchemy ORM відтворила інтерфейс Model і результати початкового застосунку РГР. B-tree допоміг впорядкованому пошуку та вибірковій рівності, BRIN — діапазонам фізично впорядкованих тестових номерів. Загальний звіт по всій таблиці не прискорився. Тригер перевіряє правило для `INSERT`, журналює обидві події та коректно обробляє граничний і помилковий ввід.
+**Висновок.** SQLAlchemy ORM відтворила інтерфейс Model і результати початкового застосунку РГР. Hash прискорив пошук за точним номером, GIN — повнотекстовий пошук за моделлю. Для звіту по всій таблиці індекси не задіяно. Тригер `AFTER DELETE OR INSERT` журналює обидві події та скасовує вставлення в разі порушення правила.

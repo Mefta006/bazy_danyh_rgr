@@ -41,8 +41,8 @@ def main():
         connection.execute("ANALYZE public.departments")
         with connection.transaction(force_rollback=True):
             connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-            connection.execute("DROP INDEX IF EXISTS public.lab2_vehicle_year_btree, "
-                               "public.lab2_vehicle_batch_position_brin")
+            connection.execute("DROP INDEX IF EXISTS public.lab2_vehicle_registration_hash, "
+                               "public.lab2_vehicle_model_gin")
             before = measure(connection, queries)
             results = [connection.execute(query).fetchall() for query in queries]
             connection.execute(indexes)
@@ -50,9 +50,7 @@ def main():
             after = measure(connection, queries)
             assert results == [connection.execute(query).fetchall() for query in queries]
             profile = connection.execute("""
-                SELECT count(*), min(production_year), max(production_year),
-                       corr(vehicle_id, substring(registration_number
-                           FROM '^RGR-[[:xdigit:]-]{36}-([0-9]{1,7})$')::integer)
+                SELECT count(*), min(production_year), max(production_year), count(DISTINCT model)
                 FROM public.vehicles
             """).fetchone()
 

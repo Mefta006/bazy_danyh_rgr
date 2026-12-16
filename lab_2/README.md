@@ -1,8 +1,8 @@
 # Лабораторна робота № 2 · Об’єктно-реляційне відображення, індексація та тригери PostgreSQL
 
-**Степаненко Роман, КВ-41 · варіант 19 · «Автопарк підприємства».** Альтернативний Model для консольного застосунку РГР реалізовано на SQLAlchemy ORM. Досліджено B-tree та BRIN. Тригер рівня рядка `BEFORE INSERT OR DELETE` перевіряє дату нового допуску й журналює надання або відкликання для водія та підрозділу.
+**Степаненко Роман, КВ-41 · варіант 16 · «Автопарк підприємства».** Альтернативний Model для консольного застосунку РГР реалізовано на SQLAlchemy ORM. Досліджено GIN та Hash. Тригер рівня рядка `AFTER DELETE OR INSERT` перевіряє дату нового допуску й журналює надання або відкликання для водія та підрозділу; помилка відкочує вставлення.
 
-**Звіт:** [PDF](Звіт_ЛР2_КВ-41_Степаненко_Роман.pdf) · [DOCX для імпорту в Google Docs](Звіт_ЛР2_КВ-41_Степаненко_Роман.docx) · [Markdown](report.md).
+**Звіт:** [PDF](Zvit_lab_2_KV_41_Stepanenko_Roman.pdf) · [DOCX для імпорту в Google Docs](Звіт_ЛР2_КВ-41_Степаненко_Роман.docx) · [Markdown](report.md).
 
 Посилання Google Docs ще не створено: для імпорту DOCX потрібен вхід в обліковий запис Google.
 
@@ -30,4 +30,4 @@
 - У **Query Tool** pgAdmin 4 відкрийте `sql/02_index_queries.sql` і додайте `EXPLAIN (ANALYZE, BUFFERS)` перед окремим `SELECT`. Для ручної перевірки створіть індекси з `sql/01_indexes.sql`, виконайте `ANALYZE public.vehicles;`, потім повторіть запит із тими самими параметрами.
 - У базі `fleet_lab2` виконайте `sql/03_trigger.sql`, щоб установити тригер, потім `sql/04_verify_trigger.sql`. Сценарій демонструє дві події та помилку 23514 і наприкінці виконує `ROLLBACK`. Аудит можна переглядати в `public.lab2_assignment_audit` (повідомлення не надсилаються).
 
-Фактичні докази: [ORM](evidence/orm.txt), [індекси — підсумок](evidence/index_summary.json), [повні плани](evidence/index_plans.json), [приклад плану в pgAdmin](evidence/pgadmin_q1.jpeg), [тригер](evidence/trigger.txt).
+Фактичні докази: [ORM](evidence/orm.txt), [індекси — підсумок](evidence/index_summary.json), [повні плани](evidence/index_plans.json), pgAdmin: [Hash](evidence/pgadmin_q1.jpeg) і [GIN](evidence/pgadmin_q4.jpeg), [тригер](evidence/trigger.txt).
